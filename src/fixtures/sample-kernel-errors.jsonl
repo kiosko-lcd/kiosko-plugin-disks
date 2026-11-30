@@ -1,0 +1,14 @@
+{"__CURSOR":"s=1;i=1","__REALTIME_TIMESTAMP":"1794563400000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme nvme0: I/O tag 512 (5200) opcode 0x1 (Write) QID 3 timeout, aborting req_op:WRITE(1) size:4096"}
+{"__CURSOR":"s=1;i=2","__REALTIME_TIMESTAMP":"1794563430000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme nvme0: I/O tag 512 (5200) opcode 0x1 (Write) QID 3 timeout, reset controller"}
+{"__CURSOR":"s=1;i=3","__REALTIME_TIMESTAMP":"1794563431000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme nvme0: controller is down; will reset: CSTS=0xffffffff, PCI_STATUS=0xffff"}
+{"__CURSOR":"s=1;i=4","__REALTIME_TIMESTAMP":"1794563431000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme nvme0: Does your device have a faulty power saving mode enabled?"}
+{"__CURSOR":"s=1;i=5","__REALTIME_TIMESTAMP":"1794563431000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme nvme0: Try \"nvme_core.default_ps_max_latency_us=0 pcie_aspm=off pcie_port_pm=off\" and report a bug"}
+{"__CURSOR":"s=1;i=6","__REALTIME_TIMESTAMP":"1794563432000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme 0000:01:00.0: Unable to change power state from D3cold to D0, device inaccessible"}
+{"__CURSOR":"s=1;i=7","__REALTIME_TIMESTAMP":"1794563432000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme nvme0: Disabling device after reset failure: -19"}
+{"__CURSOR":"s=1;i=8","__REALTIME_TIMESTAMP":"1794563433000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"I/O error, dev nvme0n1, sector 419430400 op 0x1:(WRITE) flags 0x800 phys_seg 1 prio class 2"}
+{"__CURSOR":"s=1;i=9","__REALTIME_TIMESTAMP":"1794563434000000","_BOOT_ID":"253aba777b0b4d1e9aa526423988e564","MESSAGE":"nvme0n1: I/O Cmd(0x2) @ LBA 1048576, 8 blocks, I/O Error (sct 0x3 / sc 0x71)"}
+{"__CURSOR":"s=1;i=10","__REALTIME_TIMESTAMP":"1794821300000000","_BOOT_ID":"83b02d4f41264949a3906dd9d8d56ba4","MESSAGE":"pcieport 0000:00:06.0: AER: Correctable error message received from 0000:01:00.0"}
+{"__CURSOR":"s=1;i=11","__REALTIME_TIMESTAMP":"1794821300000000","_BOOT_ID":"83b02d4f41264949a3906dd9d8d56ba4","MESSAGE":"nvme 0000:01:00.0: PCIe Bus Error: severity=Correctable, type=Physical Layer, (Receiver ID)"}
+{"__CURSOR":"s=1;i=12","__REALTIME_TIMESTAMP":"1794821400000000","_BOOT_ID":"83b02d4f41264949a3906dd9d8d56ba4","MESSAGE":"nvme nvme1: Removing after probe failure status: -19"}
+{"__CURSOR":"s=1;i=13","__REALTIME_TIMESTAMP":"1794821500000000","_BOOT_ID":"83b02d4f41264949a3906dd9d8d56ba4","MESSAGE":"nvme nvme0: 16/0/0 default/read/poll queues"}
+{"__CURSOR":"s=1;i=14","__REALTIME_TIMESTAMP":"1794821500000000","_BOOT_ID":"83b02d4f41264949a3906dd9d8d56ba4","MESSAGE":"pcieport 0000:00:06.0: AER: enabled with IRQ 124"}

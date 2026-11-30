@@ -1,0 +1,13 @@
+kiosko-plugin-disks
+Copyright (c) Loksly. MIT licence (see LICENSE).
+
+It reads what UDisks2 (https://github.com/storaged-project/udisks), the
+Linux kernel's sysfs and the systemd journal publish, through their
+command-line tools (busctl, journalctl) and smartmontools' smartctl when it
+is there; it contains no code of theirs.
+
+The test fixtures in src/fixtures/*-host.* were recorded on a real machine
+with scripts/capture-fixtures.ts, serial numbers and names replaced. The
+sample-* ones are written by hand in the same formats: kernel messages as
+drivers/nvme/host and drivers/pci/pcie/aer.c print them, and an ATA SMART
+table as UDisks2 returns it.
