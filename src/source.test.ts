@@ -100,7 +100,7 @@ test('alerts: a disk too hot, new AER errors, a kernel timeout; none when full-s
   const hot = (await readHost({ tempAlert: 50 })).data;
   const [a] = sourceAlerts(drivesSource, { data: hot, options: { ...OPTIONS, tempAlert: 50 }, now: HOST.now });
   assert.equal(a!.level, 'critical');
-  assert.deepEqual(a!.title, { en: '/ /datos is too hot: 55 °C', es: '/ /datos, demasiado caliente: 55 °C', de: '/ /datos ist zu heiß: 55 °C', 'zh-Hans': '/ /datos 严重过热：55 °C', 'zh-Hant': '/ /datos 嚴重過熱：55 °C' });
+  assert.deepEqual(a!.title, { en: '/ · /datos is too hot: 55 °C', es: '/ · /datos, demasiado caliente: 55 °C', de: '/ · /datos ist zu heiß: 55 °C', 'zh-Hans': '/ · /datos 严重过热：55 °C', 'zh-Hant': '/ · /datos 嚴重過熱：55 °C' });
   assert.equal((a!.text as Record<string, string>).en, 'Over its critical limit, 50 °C');
   assert.deepEqual(diskAlerts({ ...hot, fullScreen: false }), []);
 
@@ -108,7 +108,7 @@ test('alerts: a disk too hot, new AER errors, a kernel timeout; none when full-s
   const [aer, kernel] = diskAlerts(withAer);
   assert.equal((aer!.text as Record<string, string>).en, '5 correctable errors (AER) this boot');
   assert.equal((aer!.text as Record<string, string>).es, '5 errores corregibles (AER) en este arranque');
-  assert.equal((kernel!.title as Record<string, string>).en, '/ /datos: the kernel saw an I/O timeout');
+  assert.equal((kernel!.title as Record<string, string>).en, '/ · /datos: the kernel saw an I/O timeout');
   assert.equal((kernel!.text as Record<string, string>).en, '3 NVMe errors this boot, the last at 10:42');
 });
 

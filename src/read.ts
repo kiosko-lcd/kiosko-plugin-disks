@@ -157,8 +157,10 @@ async function trySmartctl(env: ReadEnv, memo: Memo, d: Disk): Promise<ReaderSta
 export async function readDisks(env: ReadEnv, memo: Memo): Promise<{ disks: Disk[]; readers: ReaderStatus[] }> {
   const readers: ReaderStatus[] = [];
   const [nvmes, atas] = await Promise.all([nvmeControllers(env.fs), ataDisks(env.fs)]);
-  readers.push({ reader: 'sysfs', state: nvmes.length || atas.length ? 'ok' : 'off', ...(nvmes.length || atas.length ? {} : { message: 'no NVMe or SATA disk in /sys' }) });
   const u = await readUdisks(env, memo);
+  // UDisks sees NVMe drives sysfs doesn't: /sys is out of reach (a sandbox, a container), not empty.
+  const blind = !nvmes.length && u.drives.some((d) => d.kind === 'nvme');
+  readers.push(nvmes.length || atas.length ? { reader: 'sysfs', state: 'ok' } : { reader: 'sysfs', state: blind ? 'denied' : 'off', message: blind ? '/sys/class/nvme is not readable here' : 'no NVMe or SATA disk in /sys' });
   readers.push(u.status);
   const disks: Disk[] = [];
   const usedNvme = new Set<string>();

@@ -4,7 +4,7 @@
  * PCIe link of each NVMe drive (`drops`), and the last hours of each disk's
  * temperature (`temperature`).
  */
-import { defineWidget, drawMore, listLayout, matchFilter, t, type Graphics, type StateContext } from '@kiosko/sdk';
+import { defineWidget, drawMore, listLayout, listOptions, matchFilter, t, type Graphics, type StateContext } from '@kiosko/sdk';
 import {
   HEALTHY,
   MIN_PX,
@@ -81,8 +81,8 @@ const M = {
   firmware: L('Firmware', 'Firmware', 'Firmware', '固件', '韌體'),
   crc: L('Cable errors', 'Errores de cable', 'Kabelfehler', '线缆错误', '線材錯誤'),
 };
-const ON = L('on', 'sí', 'an', '开', '開');
-const OFF = L('off', 'no', 'aus', '关', '關');
+const ON = L('on', 'activo', 'an', '开', '開');
+const OFF = L('off', 'apagado', 'aus', '关', '關');
 const BY_BIOS = L('by BIOS', 'en BIOS', 'im BIOS', '由 BIOS', '由 BIOS');
 const NEEDS_ROOT = L('needs root', 'pide root', 'braucht root', '需要 root', '需要 root');
 const NO_SMART = L('none', 'no hay', 'keine', '无', '無');
@@ -147,7 +147,8 @@ function drawMetrics(g: Graphics, ctx: Ctx, list: Metric[], a: Box, maxSize: num
   const gap = Math.round(fs * 1.6);
   const cols = clamp(Math.floor((a.w + gap) / (fs * 12 + gap)), 1, 3);
   const cw = (a.w - gap * (cols - 1)) / cols;
-  const rowH = Math.round(fs * 1.6);
+  // Chinese labels are painted at the panel's legible minimum: room for it.
+  const rowH = Math.round(/^zh/i.test(ctx.locale) ? Math.max(fs * 1.6, 21) : fs * 1.6);
   const rows = Math.floor(a.h / rowH);
   const lf = { size: Math.max(MIN_PX, Math.round(fs * 0.86)), family: theme.fonts.sans, color: c.inkDim };
   let slot = 0;
@@ -161,7 +162,7 @@ function drawMetrics(g: Graphics, ctx: Ctx, list: Metric[], a: Box, maxSize: num
     const col = Math.floor(slot / rows);
     const row = slot % rows;
     const x = a.x + col * (cw + gap);
-    const base = a.y + row * rowH + fs * 1.05;
+    const base = a.y + row * rowH + rowH * 0.68;
     kit.drawTracked(g, m.value, x + cw, base, { ...vf, align: 'right' });
     kit.drawTracked(g, m.label, x, base, lf);
     slot++;
@@ -295,19 +296,7 @@ export const health = defineWidget({
   sources: [SOURCE],
   options: t.object({
     disks: diskFilter(),
-    rows: t.integer({
-      default: 0,
-      min: 0,
-      max: 30,
-      label: L('Rows', 'Filas', 'Zeilen', '行数', '列數'),
-      help: L(
-        '0 = a card per disk when they fit. A number: one line per disk, that many, the rest counted in "+N more".',
-        '0 = una tarjeta por disco cuando caben. Un número: una línea por disco, esas, y el resto se cuenta en «+N más».',
-        '0 = eine Karte pro Laufwerk, wenn sie passen. Eine Zahl: eine Zeile pro Laufwerk, so viele, der Rest als „+N weitere“.',
-        '0 = 放得下时每块磁盘一张卡片。填数字：每块磁盘一行，显示该数量，其余计入“还有 N 个”。',
-        '0 = 放得下時每顆磁碟一張卡片。填數字：每顆磁碟一列，顯示該數量，其餘計入「還有 N 個」。',
-      ),
-    }),
+    ...listOptions(),
   }),
   redraw: 'never',
   urgent: ({ sources, options }) => pick(dataOf(sources), options.disks).some((d) => d.level === 'alert'),
@@ -390,7 +379,8 @@ export function linkLines(ctx: Ctx, data: DisksData, list: Disk[]): Line[] {
     if (d.pcie?.aspm?.l1 !== undefined) parts.push(`ASPM ${ctx.t(d.pcie.aspm.l1 ? ON : OFF)}`);
     const k = data.drops.events.filter((e) => e.boot === running && SERIOUS.includes(e.kind) && (e.dev === d.ctrl || e.dev === d.pcie?.address)).length;
     if (k) parts.push(t2(ctx, L('{n} kernel errors', '{n} errores del kernel', '{n} Kernel-Fehler', '{n} 个内核错误', '{n} 個核心錯誤'), { n: k }));
-    out.push({ parts, ...(aerN || k ? { color: c.warn } : {}) });
+    // Nothing but its name (sysfs out of reach): no line.
+    if (parts.length > 1) out.push({ parts, ...(aerN || k ? { color: c.warn } : {}) });
   }
   return out;
 }
@@ -420,10 +410,17 @@ interface Line {
   color?: string;
 }
 
+/**
+ * The height of a line of text: Kiosko paints Chinese characters asked
+ * smaller than the panel can show at its legible minimum (about 15 px on
+ * the usual panels), so their lines get the room for that.
+ */
+const rowHeight = (ctx: Ctx, size: number) => Math.round(/^zh/i.test(ctx.locale) ? Math.max(size * 1.45, 21) : size * 1.45);
+
 /** Lines of text, each wrapped at its " · " when too long; as many as fit. Returns the height used. */
 function drawLines(g: Graphics, ctx: Ctx, lines: Line[], a: Box, size: number): number {
   const { kit, theme } = ctx;
-  const rowH = Math.round(size * 1.45);
+  const rowH = rowHeight(ctx, size);
   const max = Math.floor(a.h / rowH);
   let n = 0;
   for (const l of lines) {
@@ -436,7 +433,7 @@ function drawLines(g: Graphics, ctx: Ctx, lines: Line[], a: Box, size: number): 
     }
     for (const r of rows) {
       if (n >= max) return n * rowH;
-      kit.drawTracked(g, kit.truncate(g, r, a.w, f), a.x, a.y + n * rowH + size * 1.0, f);
+      kit.drawTracked(g, kit.truncate(g, r, a.w, f), a.x, a.y + n * rowH + rowH * 0.7, f);
       n++;
     }
   }
@@ -484,7 +481,7 @@ function drawDrops(g: Graphics, ctx: Ctx, data: DisksData, days: number, showLin
     // No journal: still the links, which come from sysfs.
     if (links.length && box.h >= 120) {
       const lsz = clamp(Math.round(Math.min(box.h / 10, box.w / 30)), MIN_PX, 20);
-      const lh = Math.min(linesRows(g, ctx, links, box.w, lsz), 4) * Math.round(lsz * 1.45);
+      const lh = Math.min(linesRows(g, ctx, links, box.w, lsz), 4) * rowHeight(ctx, lsz);
       drawMessage(g, { ...ctx, box: { ...box, h: box.h - lh - lsz } }, msg?.text ?? ctx.t(WAITING), msg?.sub ? { sub: msg.sub } : {});
       drawLines(g, ctx, links, { x: box.x, y: box.y + box.h - lh, w: box.w, h: lh }, lsz);
       return;
@@ -527,7 +524,7 @@ function drawDrops(g: Graphics, ctx: Ctx, data: DisksData, days: number, showLin
   const rest: Box = wide ? { x: hero.x + hero.w + Math.round(box.h * 0.1), y: box.y, w: box.w - hero.w - Math.round(box.h * 0.1), h: box.h } : { x: box.x, y: restTop, w: box.w, h: box.y + box.h - restTop };
   const ls = clamp(Math.round(Math.min(wide ? rest.h / 8 : rest.h / 6.5, rest.w / (wide ? 34 : 19))), MIN_PX, wide ? 30 : 22);
   const lsLinks = Math.max(MIN_PX, Math.round(ls * 0.9));
-  const rowH = (sz: number) => Math.round(sz * 1.45);
+  const rowH = (sz: number) => rowHeight(ctx, sz);
   const tlH = clamp(Math.round(ls * 2.3), 24, 72);
   const linesH = Math.min(linesRows(g, ctx, lines, rest.w, ls), 3) * rowH(ls);
   const linksH = links.length ? linesRows(g, ctx, links, rest.w, lsLinks) * rowH(lsLinks) : 0;

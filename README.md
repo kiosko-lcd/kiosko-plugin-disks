@@ -41,7 +41,7 @@ Uses: `disks/drives`.
 | Option | Type | Default | |
 |---|---|---|---|
 | `disks` | list | `[]` | Disks. Which to show, by name, model, device or mount point; !sda leaves one out. Empty: all. |
-| `rows` | number | `0` | Rows. 0 = a card per disk when they fit. A number: one line per disk, that many, the rest counted in "+N more". |
+| `rows` | number | `0` | Rows. 0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in "+N more". |
 
 ### Days without a crash — `disks/drops`
 

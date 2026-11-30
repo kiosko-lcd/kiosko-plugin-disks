@@ -164,22 +164,22 @@
           },
           "rows": {
             "title": "Rows",
-            "description": "0 = a card per disk when they fit. A number: one line per disk, that many, the rest counted in \"+N more\".",
+            "description": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
             "default": 0,
             "x-ui": {
               "label": {
                 "en": "Rows",
                 "es": "Filas",
                 "de": "Zeilen",
-                "zh-Hans": "行数",
-                "zh-Hant": "列數"
+                "zh-Hant": "列數",
+                "zh-Hans": "行数"
               },
               "help": {
-                "en": "0 = a card per disk when they fit. A number: one line per disk, that many, the rest counted in \"+N more\".",
-                "es": "0 = una tarjeta por disco cuando caben. Un número: una línea por disco, esas, y el resto se cuenta en «+N más».",
-                "de": "0 = eine Karte pro Laufwerk, wenn sie passen. Eine Zahl: eine Zeile pro Laufwerk, so viele, der Rest als „+N weitere“.",
-                "zh-Hans": "0 = 放得下时每块磁盘一张卡片。填数字：每块磁盘一行，显示该数量，其余计入“还有 N 个”。",
-                "zh-Hant": "0 = 放得下時每顆磁碟一張卡片。填數字：每顆磁碟一列，顯示該數量，其餘計入「還有 N 個」。"
+                "en": "0 = as many as fit. A number shows that many, in rows of a readable size (fewer when the tile is too small for them); the rest are counted in \"+N more\".",
+                "es": "0 = las que quepan. Con un número se ven esas, en filas de un tamaño legible (menos si la tesela no da para ellas); el resto se cuenta en «+N más».",
+                "de": "0 = so viele, wie passen. Eine Zahl zeigt so viele, in Zeilen lesbarer Größe (weniger, wenn die Kachel dafür zu klein ist); der Rest wird als „+N weitere“ gezählt.",
+                "zh-Hant": "0 = 盡量放滿。填數字則顯示該數量，並以易讀的大小排列（方格太小時會減少）；其餘的計入「還有 N 個」。",
+                "zh-Hans": "0 = 尽量放满。填数字则显示该数量，并以易读的大小排列（格子太小时会减少）；其余的计入“还有 N 个”。"
               }
             },
             "type": "integer",

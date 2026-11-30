@@ -12,6 +12,7 @@ import { L } from './i18n.ts';
 import { emptyMemo, readAll, type Memo, type Options } from './read.ts';
 import { execRun, realFs, type Fs, type Run } from './run.ts';
 import { emptyStore, reviveStore, type Store } from './state.ts';
+import { mountText } from './common.ts';
 import type { Disk, DisksData, Finding } from './types.ts';
 
 export const sourceOptions = t.object({
@@ -163,7 +164,7 @@ const clock = (at: number) => {
 };
 
 /** A disk in a sentence: the user's name, else where it is mounted, else its model. */
-export const diskLabel = (d: Pick<Disk, 'name' | 'mounts' | 'model'> | undefined) => (d ? d.name || (d.mounts.length ? d.mounts.slice(0, 2).join(' ') : d.model) : '');
+export const diskLabel = (d: Pick<Disk, 'name' | 'mounts' | 'model'> | undefined) => (d ? d.name || (d.mounts.length ? d.mounts.slice(0, 2).map(mountText).join(' · ') : d.model) : '');
 
 const KERNEL_WORDS: Record<string, Localized> = {
   timeout: L('an I/O timeout', 'un timeout de E/S', 'einen E/A-Timeout', 'I/O 超时', 'I/O 逾時'),
