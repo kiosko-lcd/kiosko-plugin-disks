@@ -609,11 +609,16 @@ function drawTempCell(g: Graphics, ctx: Ctx, data: DisksData, d: Disk, box: Box,
   kit.drawTracked(g, kit.truncate(g, diskName(d), box.w - tw - ns, nf), box.x, box.y + ns * 0.95, nf);
   const lim = tempLimits(d, data);
   const hist = historyWindow(d.history, ctx.now, historyMs);
-  const vals = hist?.temp ?? [];
+  // From the first reading when there is less history than the window: a young line fills the width.
+  const all = hist?.temp ?? [];
+  const first = all.findIndex((v) => v != null);
+  const vals = first > 0 ? all.slice(first) : all;
   const real = vals.filter((v): v is number => v != null);
   const lf = { size: Math.max(MIN_PX, Math.round(ns * 0.8)), family: theme.fonts.sans, color: c.inkFaint };
   const sub = real.length >= MIN_POINTS ? t2(ctx, L('{lo}–{hi}° · limit {lim}°', '{lo}–{hi}° · límite {lim}°', '{lo}–{hi}° · Grenze {lim}°', '{lo}–{hi}° · 上限 {lim}°', '{lo}–{hi}° · 上限 {lim}°'), { lo: Math.min(...real), hi: Math.max(...real), lim: lim.warn }) : t2(ctx, L('limit {lim}°', 'límite {lim}°', 'Grenze {lim}°', '上限 {lim}°', '上限 {lim}°'), { lim: lim.warn });
-  kit.drawTracked(g, kit.truncate(g, sub, box.w - tw - ns, lf), box.x, box.y + ns * 1.2 + lf.size * 1.25, lf);
+  const limOnly = t2(ctx, L('limit {lim}°', 'límite {lim}°', 'Grenze {lim}°', '上限 {lim}°', '上限 {lim}°'), { lim: lim.warn });
+  const subShown = kit.measureTracked(g, sub, lf) <= box.w - tw - ns ? sub : limOnly;
+  kit.drawTracked(g, kit.truncate(g, subShown, box.w - tw - ns, lf), box.x, box.y + ns * 1.2 + lf.size * 1.25, lf);
   const top = box.y + Math.max(tf.size * 0.95, ns * 1.2 + lf.size * 1.6) + Math.round(box.h * 0.05);
   const h = box.y + box.h - top;
   if (h < 14) return;
