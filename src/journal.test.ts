@@ -105,7 +105,11 @@ test('without --grep (journalctl built without PCRE): filtered here', async () =
 
 test('the system journal out of reach, no journalctl, a journal of one boot', async () => {
   const denied = replay([], { '--list-boots': { code: 0, stdout: '[]', stderr: 'Hint: You are currently not seeing messages from other users and the system.\n      Users in groups \'adm\', \'systemd-journal\' can see all messages.' } });
-  assert.equal((await scanJournal({ run: denied.run, signal, now: HOST.now, boot: BOOT }, emptyJournal())).state, 'denied');
+  const cache = emptyJournal();
+  assert.equal((await scanJournal({ run: denied.run, signal, now: HOST.now, boot: BOOT }, cache)).state, 'denied');
+  // Still denied a minute later, when --list-boots isn't asked again.
+  assert.equal((await scanJournal({ run: denied.run, signal, now: HOST.now + 60_000, boot: BOOT }, cache)).state, 'denied');
+  assert.equal(denied.calls.filter((c) => c.includes('--list-boots')).length, 1);
   const none = replay([], { journalctl: enoent('journalctl') });
   assert.equal((await scanJournal({ run: none.run, signal, now: HOST.now, boot: BOOT }, emptyJournal())).state, 'off');
   const one = replay([], { '--list-boots': { code: 0, stdout: JSON.stringify([{ index: 0, boot_id: BOOT, first_entry: (HOST.now - 3600_000) * 1000, last_entry: HOST.now * 1000 }]) } });

@@ -147,6 +147,8 @@ export interface JournalCache {
   events: KernelEvent[];
   /** journalctl has no `--grep` here (built without PCRE): filter in JavaScript. */
   noGrep?: boolean;
+  /** The last `--list-boots` said the system journal is out of reach for this user. */
+  denied?: boolean;
 }
 
 export const emptyJournal = (): JournalCache => ({ ends: {}, events: [] });
@@ -165,7 +167,6 @@ const J = (args: string[]) => (args[0] === '--list-boots' ? ['--no-pager', ...ar
 /** Reads what is new in the journal and gives the drops; `cache` is updated in place. */
 export async function scanJournal(env: JournalEnv, cache: JournalCache): Promise<Drops> {
   const run = (args: string[], timeoutMs = 20_000): Promise<Ran> => env.run('journalctl', J(args), { signal: env.signal, timeoutMs });
-  let denied = false;
   // Boots: again every few minutes, and at once when this is a new boot.
   if (!cache.boots || cache.bootsFor !== env.boot || env.now - (cache.bootsAt ?? 0) > BOOTS_EVERY_MS) {
     let r: Ran;
@@ -178,12 +179,12 @@ export async function scanJournal(env: JournalEnv, cache: JournalCache): Promise
     // Older journalctl: no JSON for --list-boots.
     if (r.code !== 0 && /json/i.test(r.stderr)) r = await run(['--list-boots']);
     if (r.code !== 0 && !r.stdout.trim()) return { state: 'error', message: firstLine(r.stderr) || `journalctl exit ${r.code}`, boots: [], drops: [], events: [] };
-    denied = deniedHint(r.stderr);
-    cache.boots = parseBoots(r.stdout);
+    cache.denied = deniedHint(r.stderr);
+    cache.boots = cache.denied ? [] : parseBoots(r.stdout);
     cache.bootsAt = env.now;
     if (env.boot) cache.bootsFor = env.boot;
-    if (denied) cache.boots = [];
   }
+  const denied = !!cache.denied;
   const boots = (cache.boots ?? []).filter((b) => b.last >= env.now - BOOTS_WINDOW_MS).slice(-MAX_BOOTS);
   const current = boots.find((b) => b.id === env.boot) ?? boots[boots.length - 1];
   for (const b of boots) {
