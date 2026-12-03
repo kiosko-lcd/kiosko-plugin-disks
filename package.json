@@ -1,6 +1,6 @@
 {
   "name": "kiosko-plugin-disks",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Disk health at a glance on a small USB LCD panel: temperature, wear, errors and the PCIe link of each drive, and how many days since the computer last stopped without shutting down. Without root, through UDisks2, sysfs and the journal. With a full-screen warning when a disk gets worse.",
   "type": "module",
   "license": "MIT",

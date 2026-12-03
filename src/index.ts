@@ -17,7 +17,7 @@ export { drops, health, temperature } from './widgets.ts';
 export default definePlugin({
   id: 'disks',
   name: L('Disks', 'Discos', 'Laufwerke', '磁盘', '磁碟'),
-  version: '0.1.0',
+  version: '0.1.1',
   description: L(
     'Disk health at a glance: temperature, wear, errors and the PCIe link of each drive, and how many days since the computer last stopped without shutting down. Without root, through UDisks2, sysfs and the journal. With a full-screen warning when a disk gets worse.',
     'La salud de los discos de un vistazo: temperatura, desgaste, errores y el enlace PCIe de cada uno, y cuántos días lleva el ordenador sin pararse sin apagarse. Sin root, a través de UDisks2, sysfs y el journal. Con un aviso a pantalla completa si un disco empeora.',
@@ -38,7 +38,7 @@ export default definePlugin({
     files: SYSFS_PATHS,
     devices: ['udisks2', 'journald'],
   },
-  resources: { memoryMb: 20, cpu: 'low' },
+  resources: { memoryMb: 105, cpu: 'low' },
   widgets: WIDGETS,
   sources: [drivesSource],
   templates: [
